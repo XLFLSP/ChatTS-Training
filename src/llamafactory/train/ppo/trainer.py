@@ -251,6 +251,22 @@ class CustomPPOTrainer(PPOTrainer, Trainer):
                 responses.extend(mini_batch_responses)
                 rewards.extend(mini_batch_rewards)
 
+            if self.is_local_process_zero() and self.finetuning_args.ppo_log_samples:
+                decoded_queries = self.tokenizer.batch_decode(queries, skip_special_tokens=False)
+                decoded_responses = self.tokenizer.batch_decode(responses, skip_special_tokens=False)
+                for sample_idx, (query_text, response_text, reward) in enumerate(
+                    zip(decoded_queries, decoded_responses, rewards)
+                ):
+                    reward_value = float(reward.item()) if isinstance(reward, torch.Tensor) else float(reward)
+                    logger.info_rank0(
+                        "PPO sample step=%s idx=%s reward=%.6f\nquery:\n%s\nresponse:\n%s",
+                        step,
+                        sample_idx,
+                        reward_value,
+                        query_text,
+                        response_text,
+                    )
+
             # Run PPO step
             self.model.train()
             stats = self.step(queries, responses, rewards)
