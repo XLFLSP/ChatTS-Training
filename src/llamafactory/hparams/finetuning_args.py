@@ -174,6 +174,26 @@ class RLHFArguments:
         default=False,
         metadata={"help": "Whiten the rewards before compute advantages in PPO training."},
     )
+    ppo_log_samples: bool = field(
+        default=False,
+        metadata={"help": "Whether to log each sampled response and its reward during PPO training."},
+    )
+    grpo_structure_regex: Optional[str] = field(
+        default=None,
+        metadata={"help": "Regex pattern to evaluate structure reward in GRPO training."},
+    )
+    grpo_structure_reward_weight: float = field(
+        default=1.0,
+        metadata={"help": "Weight for structure reward in GRPO training."},
+    )
+    grpo_accuracy_reward_weight: float = field(
+        default=1.0,
+        metadata={"help": "Weight for accuracy reward in GRPO training."},
+    )
+    grpo_log_samples: bool = field(
+        default=False,
+        metadata={"help": "Whether to log each sampled response and its reward during GRPO training."},
+    )
     ref_model: Optional[str] = field(
         default=None,
         metadata={"help": "Path to the reference model used for the PPO or DPO training."},
@@ -404,7 +424,7 @@ class FinetuningArguments(
         default=False,
         metadata={"help": "Whether or not to train model in purely bf16 precision (without AMP)."},
     )
-    stage: Literal["pt", "sft", "rm", "ppo", "dpo", "kto"] = field(
+    stage: Literal["pt", "sft", "rm", "ppo", "dpo", "kto", "grpo"] = field(
         default="sft",
         metadata={"help": "Which stage will be performed in training."},
     )
